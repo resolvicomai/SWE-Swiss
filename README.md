@@ -58,6 +58,9 @@ The evaluation results are in the [results folder](results/).
 ## Guidelines for Supervised Fine-Tuning (SFT)
 Please refer to the detailed instructions provided in the [SFT](SFT/) directory for implementation guidelines.
 
+## Guidelines for the Reinforcement Learning Dataset
+Please refer to the [RL](RL/) directory for the public repair RL dataset entrypoint and reproducibility parameters.
+
 ## Guidelines for the Evaluation Pipeline
 Please refer to the detailed instructions provided in the [evaluation](evaluation/) directory for implementation guidelines.
 
