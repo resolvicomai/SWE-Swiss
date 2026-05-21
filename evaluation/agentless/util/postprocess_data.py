@@ -1,6 +1,7 @@
 import ast
 import os
 import re
+import shutil
 import subprocess
 import uuid
 from collections import OrderedDict
@@ -60,41 +61,40 @@ def lint_code(repo_playground, temp_name, code, prev_code="") -> tuple[bool, set
     # create playground
     os.makedirs(repo_playground)
 
-    with open(f"{repo_playground}/{temp_name}", "w") as f:
+    temp_path = os.path.join(repo_playground, temp_name)
+    with open(temp_path, "w") as f:
         f.write(prev_code)
 
     # lint the code
     # check for fatal errors
     fatal = "E9,F821,F823,F831,F406,F407,F701,F702,F704,F706"
     o = subprocess.run(
-        f"flake8 --select={fatal} --isolated {repo_playground}/{temp_name}",
-        shell=True,
+        ["flake8", f"--select={fatal}", "--isolated", temp_path],
         capture_output=True,
     )
     s = o.stdout.decode("utf-8")
 
     prev_errors = set()
     if s != "":
-        for error in s.split(f"{repo_playground}/{temp_name}:")[1:]:
+        for error in s.split(f"{temp_path}:")[1:]:
             num_free_error = ":".join(error.split(":")[2:]).strip()
             prev_errors.add(num_free_error)
 
-    with open(f"{repo_playground}/{temp_name}", "w") as f:
+    with open(temp_path, "w") as f:
         f.write(code)
 
     o = subprocess.run(
-        f"flake8 --select={fatal} --isolated {repo_playground}/{temp_name}",
-        shell=True,
+        ["flake8", f"--select={fatal}", "--isolated", temp_path],
         capture_output=True,
     )
     s = o.stdout.decode("utf-8")
 
     # remove playground
-    subprocess.run(f"rm -rf {repo_playground}", shell=True)
+    shutil.rmtree(repo_playground, ignore_errors=True)
 
     errors = set()
     if s != "":
-        for error in s.split(f"{repo_playground}/{temp_name}:")[1:]:
+        for error in s.split(f"{temp_path}:")[1:]:
             num_free_error = ":".join(error.split(":")[2:]).strip()
             errors.add(num_free_error)
 
